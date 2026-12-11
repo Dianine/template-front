@@ -1,0 +1,6 @@
+/* Responsive design applied by PrimeNG classes (flex, grid, fluid, etc) */
+:host {
+    display: block;
+    width: 100%;
+    height: 100%;
+}

@@ -1,0 +1,114 @@
+<p-toolbar styleClass="mb-6">
+    <ng-template #start>
+        <p-button label="Novo" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="openNew()" [disabled]="!selectedFuncionalidadeId" />
+    </ng-template>
+    <ng-template #end>
+        <div class="flex items-center gap-2">
+            <span class="font-bold">Filtrar por Funcionalidade:</span>
+            <p-select [(ngModel)]="selectedFuncionalidadeId" [options]="funcionalidades()" optionLabel="nome" optionValue="id" placeholder="Selecione..." (onChange)="loadData()" [style]="{'min-width': '15rem'}" />
+        </div>
+    </ng-template>
+</p-toolbar>
+
+<p-table
+    #dt
+    [value]="parametros()"
+    [rows]="10"
+    [paginator]="true"
+    [globalFilterFields]="['nome', 'descricao', 'valor']"
+    [tableStyle]="{ 'min-width': '75rem' }"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} parâmetros"
+    [showCurrentPageReport]="true"
+    [rowsPerPageOptions]="[10, 20, 30]"
+>
+    <ng-template #caption>
+        <div class="flex items-center justify-between">
+            <h5 class="m-0">Gerenciar Parâmetros</h5>
+            <p-iconfield>
+                <p-inputicon styleClass="pi pi-search" />
+                <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Pesquisar..." />
+            </p-iconfield>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+            <th pSortableColumn="id" style="min-width: 5rem">
+                ID <p-sortIcon field="id" />
+            </th>
+            <th pSortableColumn="nome" style="min-width: 16rem">
+                Nome <p-sortIcon field="nome" />
+            </th>
+            <th pSortableColumn="valor" style="min-width: 10rem">
+                Valor <p-sortIcon field="valor" />
+            </th>
+            <th pSortableColumn="descricao" style="min-width: 16rem">
+                Descrição <p-sortIcon field="descricao" />
+            </th>
+            <th pSortableColumn="funcionalidadeId" style="min-width: 12rem">
+                Funcionalidade <p-sortIcon field="funcionalidadeId" />
+            </th>
+            <th style="min-width: 12rem">Ações</th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-param>
+        <tr>
+            <td>{{ param.id }}</td>
+            <td>{{ param.nome }}</td>
+            <td>{{ param.valor }}</td>
+            <td>{{ param.descricao }}</td>
+            <td>{{ getFuncionalidadeNome(param.funcionalidadeId) }}</td>
+            <td>
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editParametro(param)" />
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteParametro(param)" />
+            </td>
+        </tr>
+    </ng-template>
+    
+    <ng-template #emptymessage>
+        <tr>
+            <td colspan="6" class="text-center p-4">
+                <span *ngIf="!selectedFuncionalidadeId" class="text-lg text-primary font-bold">
+                    <i class="pi pi-info-circle mr-2"></i> Selecione uma funcionalidade para visualizar os parâmetros.
+                </span>
+                <span *ngIf="selectedFuncionalidadeId" class="text-lg">
+                    Nenhum parâmetro encontrado para esta funcionalidade.
+                </span>
+            </td>
+        </tr>
+    </ng-template>
+</p-table>
+
+<p-dialog [(visible)]="parametroDialog" [style]="{ width: '75vw', height: '75vh' }" header="Detalhes do Parâmetro" [modal]="true" [contentStyle]="{ 'overflow-y': 'auto' }">
+    <ng-template #content>
+        <div class="flex flex-col gap-6">
+            <div>
+                <label for="nome" class="block font-bold mb-3">Nome</label>
+                <input type="text" pInputText id="nome" [(ngModel)]="parametro.nome" required fluid />
+                <small class="text-red-500" *ngIf="submitted && !parametro.nome">Nome é obrigatório.</small>
+            </div>
+            <div>
+                <label for="valor" class="block font-bold mb-3">Valor</label>
+                <input type="text" pInputText id="valor" [(ngModel)]="parametro.valor" required fluid />
+                <small class="text-red-500" *ngIf="submitted && !parametro.valor">Valor é obrigatório.</small>
+            </div>
+            <div>
+                <label for="descricao" class="block font-bold mb-3">Descrição</label>
+                <textarea id="descricao" pTextarea [(ngModel)]="parametro.descricao" rows="3" cols="20" fluid></textarea>
+            </div>
+            <div>
+                <label for="funcionalidade" class="block font-bold mb-3">Funcionalidade (Opcional)</label>
+                <p-select [(ngModel)]="parametro.funcionalidadeId" inputId="funcionalidade" [options]="funcionalidades()" optionLabel="nome" optionValue="id" placeholder="Selecione uma Funcionalidade" fluid [showClear]="true" appendTo="body" />
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template #footer>
+        <p-button label="Cancelar" icon="pi pi-times" text (click)="hideDialog()" />
+        <p-button label="Salvar" icon="pi pi-check" (click)="saveParametro()" />
+    </ng-template>
+</p-dialog>
+
+<p-confirmdialog [style]="{ width: '450px' }" />
+<p-toast />

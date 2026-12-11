@@ -1,0 +1,101 @@
+<p-toolbar styleClass="mb-6">
+    <ng-template #start>
+        <p-button label="Novo" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="openNew()" />
+    </ng-template>
+</p-toolbar>
+
+<p-table
+    #dt
+    [value]="perfis()"
+    [rows]="10"
+    [paginator]="true"
+    [globalFilterFields]="['name', 'description']"
+    [tableStyle]="{ 'min-width': '75rem' }"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} perfis"
+    [showCurrentPageReport]="true"
+    [rowsPerPageOptions]="[10, 20, 30]"
+>
+    <ng-template #caption>
+        <div class="flex items-center justify-between">
+            <h5 class="m-0">Gerenciar Perfis</h5>
+            <p-iconfield>
+                <p-inputicon styleClass="pi pi-search" />
+                <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Pesquisar..." />
+            </p-iconfield>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+            <th pSortableColumn="id" style="min-width: 5rem">
+                ID <p-sortIcon field="id" />
+            </th>
+            <th pSortableColumn="name" style="min-width: 16rem">
+                Nome <p-sortIcon field="name" />
+            </th>
+            <th pSortableColumn="description" style="min-width: 20rem">
+                Descrição <p-sortIcon field="description" />
+            </th>
+            <th style="min-width: 12rem">Ações</th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-perfil>
+        <tr>
+            <td>{{ perfil.id }}</td>
+            <td>{{ perfil.name }}</td>
+            <td>{{ perfil.description }}</td>
+            <td>
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editPerfil(perfil)" />
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deletePerfil(perfil)" />
+            </td>
+        </tr>
+    </ng-template>
+</p-table>
+
+<p-dialog [(visible)]="perfilDialog" [style]="{ width: '75vw', height: '75vh' }" header="Detalhes do Perfil" [modal]="true" [contentStyle]="{ 'overflow-y': 'auto' }">
+    <ng-template #content>
+        <div class="flex flex-col gap-6">
+            <div>
+                <label for="name" class="block font-bold mb-3">Nome</label>
+                <input type="text" pInputText id="name" [(ngModel)]="perfil.name" required fluid />
+                <small class="text-red-500" *ngIf="submitted && !perfil.name">Nome é obrigatório.</small>
+            </div>
+            <div>
+                <label for="description" class="block font-bold mb-3">Descrição</label>
+                <textarea id="description" pTextarea [(ngModel)]="perfil.description" rows="3" cols="20" fluid></textarea>
+            </div>
+            <div>
+                <label for="roles" class="block font-bold mb-3">Permissões (Roles)</label>
+                <p-picklist 
+                    [source]="selectedRoles" 
+                    [target]="sourceRoles" 
+                    sourceHeader="Roles Cadastradas" 
+                    targetHeader="Roles Disponíveis" 
+                    [dragdrop]="true" 
+                    [responsive]="true" 
+                    [sourceStyle]="{ height: '20rem' }"
+                    [targetStyle]="{ height: '20rem' }" 
+                    filterBy="name" 
+                    sourceFilterPlaceholder="Pesquisar..." 
+                    targetFilterPlaceholder="Pesquisar...">
+                    <ng-template let-role pTemplate="item">
+                        <div class="flex flex-wrap p-2 items-center gap-4">
+                            <div class="flex-1 flex flex-col gap-1">
+                                <span>{{ role.name }}</span>
+                            </div>
+                        </div>
+                    </ng-template>
+                </p-picklist>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template #footer>
+        <p-button label="Cancelar" icon="pi pi-times" text (click)="hideDialog()" />
+        <p-button label="Salvar" icon="pi pi-check" (click)="savePerfil()" />
+    </ng-template>
+</p-dialog>
+
+<p-confirmdialog [style]="{ width: '450px' }" />
+<p-toast />

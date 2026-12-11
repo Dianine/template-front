@@ -1,0 +1,20 @@
+<div class="flex items-center justify-center min-h-screen overflow-hidden">
+    <div class="flex flex-col items-center justify-center">
+        <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, color-mix(in srgb, var(--red-500), transparent 60%) 10%, var(--surface-ground) 30%)">
+            <div class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20 flex flex-col items-center" style="border-radius: 53px">
+                <div class="flex justify-center items-center rounded-full" style="height: 5rem; width: 5rem; background-color: var(--red-100);">
+                    <i class="pi pi-lock text-red-500" style="font-size: 2.5rem;"></i>
+                </div>
+                <span class="text-red-500 font-bold text-3xl mt-6">403</span>
+                <h1 class="text-surface-900 dark:text-surface-0 font-bold text-3xl lg:text-5xl mb-2">Acesso Negado</h1>
+                <div class="text-surface-600 dark:text-surface-200 mb-8 text-center" style="max-width: 28rem;">
+                    Você não possui permissão para acessar este recurso. Entre em contato com o administrador do sistema caso precise de acesso.
+                </div>
+                <div class="flex gap-4">
+                    <p-button label="Voltar" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" routerLink="/app/home" />
+                    <p-button label="Ir para o Início" icon="pi pi-home" routerLink="/app/home" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

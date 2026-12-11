@@ -1,0 +1,169 @@
+<p-toolbar styleClass="mb-6">
+    <ng-template #start>
+        <p-button label="Novo" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="openNew()" />
+    </ng-template>
+</p-toolbar>
+
+<p-table
+    #dt
+    [value]="usuarios()"
+    [rows]="10"
+    [paginator]="true"
+    [globalFilterFields]="['name', 'username', 'email', 'tel']"
+    [tableStyle]="{ 'min-width': '75rem' }"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} usuários"
+    [showCurrentPageReport]="true"
+    [rowsPerPageOptions]="[10, 20, 30]"
+>
+    <ng-template #caption>
+        <div class="flex items-center justify-between">
+            <h5 class="m-0">Gerenciar Usuários</h5>
+            <p-iconfield>
+                <p-inputicon styleClass="pi pi-search" />
+                <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Pesquisar..." />
+            </p-iconfield>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+            <th pSortableColumn="id" style="min-width: 5rem">
+                ID <p-sortIcon field="id" />
+            </th>
+            <th pSortableColumn="name" style="min-width: 16rem">
+                Nome <p-sortIcon field="name" />
+            </th>
+            <th pSortableColumn="username" style="min-width: 12rem">
+                Username <p-sortIcon field="username" />
+            </th>
+            <th pSortableColumn="email" style="min-width: 16rem">
+                E-mail <p-sortIcon field="email" />
+            </th>
+            <th pSortableColumn="tel" style="min-width: 10rem">
+                Telefone <p-sortIcon field="tel" />
+            </th>
+            <th pSortableColumn="isAccountNonLocked" style="min-width: 8rem">
+                Ativo <p-sortIcon field="isAccountNonLocked" />
+            </th>
+            <th style="min-width: 12rem">Ações</th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-user>
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.tel }}</td>
+            <td>
+                <i class="pi" [ngClass]="{ 'text-green-500 pi-check-circle': user.isAccountNonLocked, 'text-red-500 pi-times-circle': !user.isAccountNonLocked }"></i>
+            </td>
+            <td>
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editUsuario(user)" />
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteUsuario(user)" />
+            </td>
+        </tr>
+    </ng-template>
+</p-table>
+
+<p-dialog [(visible)]="usuarioDialog" [style]="{ width: '75vw', height: '75vh' }" header="Detalhes do Usuário" [modal]="true" [contentStyle]="{ 'overflow-y': 'auto' }">
+    <ng-template #content>
+        <div class="flex flex-col gap-6">
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-12 md:col-span-6">
+                    <label for="name" class="block font-bold mb-3">Nome <span class="text-red-500">*</span></label>
+                    <input type="text" pInputText id="name" [(ngModel)]="usuario.name" required autofocus fluid
+                           [ngClass]="{ 'ng-invalid ng-dirty': submitted && !usuario.name.trim() }" />
+                    <small class="text-red-500" *ngIf="submitted && !usuario.name.trim()">Nome é obrigatório.</small>
+                </div>
+                <div class="col-span-12 md:col-span-6">
+                    <label for="username" class="block font-bold mb-3">Username <span class="text-red-500">*</span></label>
+                    <input type="text" pInputText id="username" [(ngModel)]="usuario.username" required fluid
+                           [ngClass]="{ 'ng-invalid ng-dirty': submitted && !usuario.username.trim() }" />
+                    <small class="text-red-500" *ngIf="submitted && !usuario.username.trim()">Username é obrigatório.</small>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-12 md:col-span-6">
+                    <label for="email" class="block font-bold mb-3">E-mail <span class="text-red-500">*</span></label>
+                    <input type="email" pInputText id="email" [(ngModel)]="usuario.email" required fluid
+                           [ngClass]="{ 'ng-invalid ng-dirty': submitted && (!usuario.email.trim() || !isEmailValid()) }" />
+                    <small class="text-red-500" *ngIf="submitted && !usuario.email.trim()">E-mail é obrigatório.</small>
+                    <small class="text-red-500" *ngIf="submitted && usuario.email.trim() && !isEmailValid()">E-mail inválido.</small>
+                </div>
+                <div class="col-span-12 md:col-span-6">
+                    <label for="tel" class="block font-bold mb-3">Telefone</label>
+                    <p-inputmask id="tel" [(ngModel)]="usuario.tel" mask="(99) 99999-9999" placeholder="(00) 00000-0000" fluid [unmask]="true" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-12 md:col-span-6">
+                    <!-- Modo criação: senha sempre visível e obrigatória -->
+                    <ng-container *ngIf="!usuario.id">
+                        <label for="password" class="block font-bold mb-3">
+                            Senha <span class="text-red-500">*</span>
+                        </label>
+                        <p-password id="password" [(ngModel)]="usuario.password" [toggleMask]="true" [feedback]="true" fluid
+                                    autocomplete="new-password"
+                                    [ngClass]="{ 'ng-invalid ng-dirty': submitted && !usuario.password }" />
+                        <small class="text-red-500" *ngIf="submitted && !usuario.password">Senha é obrigatória.</small>
+                    </ng-container>
+
+                    <!-- Modo edição: checkbox para alterar senha -->
+                    <ng-container *ngIf="usuario.id">
+                        <div class="flex items-center gap-2 mb-3">
+                            <p-checkbox [(ngModel)]="alterarSenha" [binary]="true" inputId="alterarSenha" (onChange)="onAlterarSenhaChange()"></p-checkbox>
+                            <label for="alterarSenha" class="font-bold">Alterar Senha</label>
+                        </div>
+                        <p-password *ngIf="alterarSenha" id="password" [(ngModel)]="usuario.password" [toggleMask]="true" [feedback]="true" fluid
+                                    placeholder="Digite a nova senha"
+                                    autocomplete="new-password"
+                                    [ngClass]="{ 'ng-invalid ng-dirty': submitted && alterarSenha && !usuario.password }" />
+                        <small class="text-red-500" *ngIf="submitted && alterarSenha && !usuario.password">Senha é obrigatória quando alterar senha está marcado.</small>
+                    </ng-container>
+                </div>
+                <div class="col-span-12 md:col-span-6 flex items-end pb-2">
+                    <div class="flex items-center gap-2">
+                        <p-checkbox [(ngModel)]="usuario.isAccountNonLocked" [binary]="true" inputId="isAccountNonLocked"></p-checkbox>
+                        <label for="isAccountNonLocked">Conta Ativa</label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="profiles" class="block font-bold mb-3">Perfis</label>
+                <p-picklist 
+                    [source]="selectedProfiles" 
+                    [target]="sourceProfiles" 
+                    sourceHeader="Perfis Cadastrados" 
+                    targetHeader="Perfis Disponíveis" 
+                    [dragdrop]="true" 
+                    [responsive]="true" 
+                    [sourceStyle]="{ height: '20rem' }"
+                    [targetStyle]="{ height: '20rem' }" 
+                    filterBy="name" 
+                    sourceFilterPlaceholder="Pesquisar..." 
+                    targetFilterPlaceholder="Pesquisar...">
+                    <ng-template let-profile pTemplate="item">
+                        <div class="flex flex-wrap p-2 items-center gap-4">
+                            <div class="flex-1 flex flex-col gap-1">
+                                <span>{{ profile.name }}</span>
+                            </div>
+                        </div>
+                    </ng-template>
+                </p-picklist>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template #footer>
+        <p-button label="Cancelar" icon="pi pi-times" text (click)="hideDialog()" />
+        <p-button label="Salvar" icon="pi pi-check" (click)="saveUsuario()" />
+    </ng-template>
+</p-dialog>
+
+<p-confirmdialog [style]="{ width: '450px' }" />
+<p-toast />
